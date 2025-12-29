@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/tournament-prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tournament {
+  id          Int      @id @default(autoincrement())
+  name        String   @db.VarChar(255)
+  startDate   DateTime @map("start_date") @db.Date
+  status      String   @default("PLANNED") @db.VarChar(50)
+  
+  matches     Match[]
+  participants TournamentParticipant[]
+
+  @@map("tournaments")
+}
+
+// Таблиця зв'язку турнірів і учасників
+// Тут playerId - це просто число. Перевірка його існування — відповідальність API Gateway або User Service.
+model TournamentParticipant {
+  tournamentId Int @map("tournament_id")
+  playerId     Int @map("player_id") 
+
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+
+  @@id([tournamentId, playerId])
+  @@map("tournament_players")
+}
+
+model Match {
+  id           Int      @id @default(autoincrement())
+  tournamentId Int      @map("tournament_id")
+  
+  // Просто ID, ніяких зовнішніх ключів до таблиці гравців
+  player1Id    Int?     @map("player1_id")
+  player2Id    Int?     @map("player2_id")
+  
+  score1       Int      @default(0)
+  score2       Int      @default(0)
+  status       String   @default("scheduled") @db.VarChar(50)
+
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+
+  @@map("matches")
+}

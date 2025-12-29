@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/results-prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Актуальний стан гравця (Рейтинг + Статистика)
+// Це "дзеркало" гравця для потреб рейтингу
+model PlayerRating {
+  playerId      Int      @id @map("player_id")
+  rating        Int      @default(1000) // Стартовий рейтинг
+  wins          Int      @default(0)
+  losses        Int      @default(0)
+  matchesPlayed Int      @default(0) @map("matches_played")
+  
+  history       RatingHistory[]
+
+  @@map("player_ratings")
+}
+
+// Історія змін рейтингу
+model RatingHistory {
+  id           Int      @id @default(autoincrement())
+  playerId     Int      @map("player_id")
+  matchId      Int      @map("match_id")
+  ratingBefore Int      @map("rating_before")
+  ratingAfter  Int      @map("rating_after")
+  change       Int      // На скільки змінився (+20, -10)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  player       PlayerRating @relation(fields: [playerId], references: [playerId])
+
+  @@map("rating_history")
+}
+
+// Архів результатів матчів
+model MatchResult {
+  id        Int      @id @default(autoincrement())
+  matchId   Int      @unique @map("match_id") // ID з Tournament Service
+  player1Id Int      @map("player_1_id")
+  player2Id Int      @map("player_2_id")
+  score1    Int      @map("score_1")
+  score2    Int      @map("score_2")
+  processed Boolean  @default(false) // Чи вже перераховано рейтинг
+  createdAt DateTime @default(now())
+
+  @@map("match_results")
+}

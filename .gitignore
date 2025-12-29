@@ -1,0 +1,27 @@
+# Залежності
+node_modules/
+
+# Збірка
+dist/
+build/
+
+# Середовище та секрети
+.env
+*.env
+
+# Логи
+*.log
+npm-debug.log*
+
+# IDE (налаштування редактора, не потрібні в репо)
+.vscode/
+.idea/
+*.suo
+*.ntvs
+*.njsproj
+*.sln
+*.sw?
+
+# Операційні системи
+.DS_Store
+Thumbs.db
